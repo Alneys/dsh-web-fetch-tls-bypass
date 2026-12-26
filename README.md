@@ -2,18 +2,18 @@
 
 中文 | [English](README.en.md)
 
-[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/versions/MITNC-1.0/LICENSE)
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
 
-插件 ID：`dsh-web-fetch-tls-bypass`
+## 功能概览
 
-`web_fetch` 默认会对每个 HTTPS 请求校验 TLS 证书。本插件允许跳过这些校验——
-但仅限你列出的域名，且只作用于 Harness 宿主进程内部。
-它通常用于反向代理——例如经自行部署的 TLS 拦截代理或内网穿透工具访问站点。
+按域名跳过 `web_fetch` 的 TLS 证书校验——仅限你列出的域名，且只作用于 Harness
+宿主进程内部。`web_fetch` 默认会对每个 HTTPS 请求校验证书；该插件通常用于反向
+代理，例如经自行部署的 TLS 拦截代理或内网穿透工具访问站点。
 
-`web_fetch` normally verifies TLS certificates for every HTTPS request. This
-plugin makes those verifications skippable — but only for the domains you
-list, and only inside the Harness host process.
+Skip TLS certificate verification for `web_fetch` on the domains you list:
+normally `web_fetch` verifies certificates for every HTTPS request; this
+plugin makes the check skippable — but only inside the Harness host process.
 It is typically used with reverse proxies — for example, when reaching sites
 through a self-hosted TLS-intercepting proxy or an intranet tunneling tool.
 
@@ -26,6 +26,12 @@ through a self-hosted TLS-intercepting proxy or an intranet tunneling tool.
 
 如果证书错误来自企业的 TLS 拦截代理，请优先通过 `NODE_EXTRA_CA_CERTS` 安装
 该代理的 CA 证书；本插件只是在该方案不可行时的兜底选择。
+
+## 安装
+
+```sh
+dsh plugin add github:Alneys/dsh-web-fetch-tls-bypass
+```
 
 ## 功能
 
@@ -72,3 +78,7 @@ config:
 即可同时拦截两条路径，而不触碰 dispatcher、代理策略或 web seam。补丁会记录本
 次激活之前生效的 `tls.connect`，因此在后入先出的卸载方式下，叠加的激活能逐层
 干净地展开、始终还原正确的调用链，记录失败也绝不会影响连接。
+
+## 许可
+
+[MIT + NO CLAUDE License（MITNC-1.0）](https://github.com/the-shop/mitnc/blob/v1.1/versions/MITNC-1.0/LICENSE)

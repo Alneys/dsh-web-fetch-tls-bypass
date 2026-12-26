@@ -2,16 +2,16 @@
 
 [中文](README.md) | English
 
-[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/versions/MITNC-1.0/LICENSE)
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
 
-Plugin ID: `dsh-web-fetch-tls-bypass`
+## Features
 
-`web_fetch` normally verifies TLS certificates for every HTTPS request. This
-plugin makes those verifications skippable — but only for the domains you
-list, and only inside the Harness host process. It is typically used with
-reverse proxies — for example, when reaching sites through a self-hosted
-TLS-intercepting proxy or an intranet tunneling tool.
+Skip TLS certificate verification for `web_fetch` on the domains you list:
+normally `web_fetch` verifies certificates for every HTTPS request; this
+plugin makes the check skippable — but only inside the Harness host process.
+It is typically used with reverse proxies — for example, when reaching sites
+through a self-hosted TLS-intercepting proxy or an intranet tunneling tool.
 
 ## ⚠️ Security notice
 
@@ -25,6 +25,12 @@ untrusted networks, and do not add domains you do not control to the list.
 If a certificate error comes from a corporate TLS-intercepting proxy, prefer
 installing that proxy's CA certificate via `NODE_EXTRA_CA_CERTS`; this plugin
 is the fallback for cases where that is not workable.
+
+## Installation
+
+```sh
+dsh plugin add github:Alneys/dsh-web-fetch-tls-bypass
+```
 
 ## What it does
 
@@ -80,3 +86,7 @@ patch records the `tls.connect` that was in place before this activation, so
 with last-in-first-out disposal, stacked activations unwind one link at a time
 and always restore the right chain; a bookkeeping failure can never break a
 connection.
+
+## License
+
+[MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/the-shop/mitnc/blob/v1.1/versions/MITNC-1.0/LICENSE)

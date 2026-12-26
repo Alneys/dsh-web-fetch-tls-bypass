@@ -1,0 +1,45 @@
+{
+  "name": "dsh-web-fetch-tls-bypass",
+  "version": "1.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "⚠️ Skipping certificate verification removes man-in-the-middle protection for the listed domains; enable it only on network paths you control. The plugin skips TLS verification in web_fetch only for whitelisted domains — each entry matches the domain and all its subdomains (defaults include GitHub, HuggingFace, and Docker); every other connection keeps full validation. Edit the whitelist on the Domain whitelist card in Plugin Manager (applied immediately) or via the domains setting in cordis.patch.yml; unloading the plugin restores normal validation.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "~3.20.1"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "LICENSE",
+    "README.md",
+    "README.en.md"
+  ]
+}

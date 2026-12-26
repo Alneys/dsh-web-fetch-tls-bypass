@@ -1,0 +1,17 @@
+- insert:
+    - id: dsh-web-fetch-tls-bypass
+      name: 'dsh-web-fetch-tls-bypass'
+      # 配置项：跳过 TLS 证书校验的域名列表（匹配域名本身及其所有子域名，
+      # NO_PROXY 风格）。经 Plugins 页白名单卡片修改即时生效；直接编辑本
+      # 文件后需对该行点启用（或重载配置）。
+      # ⚠️ 安全须知：所列域名将失去防中间人拦截的保护，详见 README.md。
+      config:
+        domains:
+          - github.com
+          - githubusercontent.com
+          - githubassets.com
+          - github.io
+          - huggingface.co
+          - hf.co
+          - docker.com
+          - docker.io

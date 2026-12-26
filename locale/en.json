@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Per-domain TLS bypass for web_fetch (dsh-web-fetch-tls-bypass)",
+    "description": "⚠️ Skipping certificate verification removes man-in-the-middle protection for the listed domains; enable it only on network paths you control. The plugin skips TLS verification in web_fetch only for whitelisted domains — each entry matches the domain and all its subdomains (defaults include GitHub, HuggingFace, and Docker); every other connection keeps full validation. Edit the whitelist on the Domain whitelist card in Plugin Manager (applied immediately) or via the domains setting in cordis.patch.yml; unloading the plugin restores normal validation."
+  }
+}

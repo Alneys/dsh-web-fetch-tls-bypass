@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "web_fetch 按域名跳过证书校验 (dsh-web-fetch-tls-bypass)",
+    "description": "⚠️ 跳过证书校验意味着所列域名失去防中间人拦截的保护；请仅在你能掌控的网络路径上启用。本插件仅对白名单域名跳过 web_fetch 的 TLS 校验——条目匹配域名本身及其全部子域名（默认含 GitHub、HuggingFace、Docker 等常用域名），其余连接照常完整校验；白名单可在插件管理页「域名白名单」卡片即时增删，也可改 cordis.patch.yml 的 domains 配置，卸载插件即恢复正常校验。"
+  }
+}

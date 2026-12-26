@@ -21,21 +21,21 @@
  * running activation's config reference in place instead of recomposing the
  * plugin, and the wrapper reads the current list through that reference on
  * every connection, so edits apply immediately.
-  *
+ *
  * @module dsh-web-fetch-tls-bypass
-  */
+ */
 
-import { createRequire } from 'node:module'
-import z from '@deepseek-ai/schemastery'
+import { createRequire } from 'node:module';
+import z from '@deepseek-ai/schemastery';
 
-const nodeRequire = createRequire(import.meta.url)
-const tls = nodeRequire('node:tls')
+const nodeRequire = createRequire(import.meta.url);
+const tls = nodeRequire('node:tls');
 
 /** Identifies a function installed by this plugin, for diagnostics. */
-const PATCH_MARK = Symbol.for('dsh.dsh-web-fetch-tls-bypass.patch')
+const PATCH_MARK = Symbol.for('dsh.dsh-web-fetch-tls-bypass.patch');
 
 /** Cordis loader diagnostics name. */
-export const name = 'dsh-web-fetch-tls-bypass'
+export const name = 'dsh-web-fetch-tls-bypass';
 
 /**
  * Domains used when the configuration omits `domains` entirely. Each entry
@@ -52,7 +52,7 @@ export const DEFAULT_DOMAINS = Object.freeze([
   'hf.co',
   'docker.com',
   'docker.io',
-])
+]);
 
 /**
  * Config schema for the bundle row. `domains` is volatile (module header):
@@ -61,11 +61,14 @@ export const DEFAULT_DOMAINS = Object.freeze([
  * trims, lowercases, and drops malformed entries at read time.
  */
 export const Config = z.object({
-  domains: z.array(z.string()).default([...DEFAULT_DOMAINS]).volatile(),
-})
+  domains: z
+    .array(z.string())
+    .default([...DEFAULT_DOMAINS])
+    .volatile(),
+});
 
 /** Well-known marker of a cosmokit volatile config reference (shared registry). */
-const VOLATILE_WRITE = Symbol.for('cosmokit.volatile.write')
+const VOLATILE_WRITE = Symbol.for('cosmokit.volatile.write');
 
 /**
  * Read a config value that may be a volatile reference. A schema-declared
@@ -76,8 +79,8 @@ const VOLATILE_WRITE = Symbol.for('cosmokit.volatile.write')
  * @returns the current value behind the reference, or the value itself.
  */
 function readConfigValue(value) {
-  if (typeof value === 'object' && value !== null && VOLATILE_WRITE in value) return value.get()
-  return value
+  if (typeof value === 'object' && value !== null && VOLATILE_WRITE in value) return value.get();
+  return value;
 }
 
 /**
@@ -91,32 +94,40 @@ function readConfigValue(value) {
  * @returns the normalized domain list.
  */
 export function normalizeDomains(value, logger) {
-  if (value === undefined) return [...DEFAULT_DOMAINS]
+  if (value === undefined) return [...DEFAULT_DOMAINS];
   if (!Array.isArray(value)) {
-    logger?.warn?.('dsh-web-fetch-tls-bypass: "domains" must be an array of strings; using the built-in defaults')
-    return [...DEFAULT_DOMAINS]
+    logger?.warn?.(
+      'dsh-web-fetch-tls-bypass: "domains" must be an array of strings; using the built-in defaults',
+    );
+    return [...DEFAULT_DOMAINS];
   }
-  const domains = []
-  const seen = new Set()
+  const domains = [];
+  const seen = new Set();
   for (const entry of value) {
     if (typeof entry !== 'string') {
-      logger?.warn?.('dsh-web-fetch-tls-bypass: ignoring a non-string "domains" entry')
-      continue
+      logger?.warn?.('dsh-web-fetch-tls-bypass: ignoring a non-string "domains" entry');
+      continue;
     }
-    const domain = entry.trim().toLowerCase().replace(/^\*?\./, '').replace(/\.$/, '')
-    if (domain === '') continue
+    const domain = entry
+      .trim()
+      .toLowerCase()
+      .replace(/^\*?\./, '')
+      .replace(/\.$/, '');
+    if (domain === '') continue;
     if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/.test(domain)) {
-      logger?.warn?.(`dsh-web-fetch-tls-bypass: ignoring invalid domain "${entry}"`)
-      continue
+      logger?.warn?.(`dsh-web-fetch-tls-bypass: ignoring invalid domain "${entry}"`);
+      continue;
     }
-    if (seen.has(domain)) continue
-    seen.add(domain)
-    domains.push(domain)
+    if (seen.has(domain)) continue;
+    seen.add(domain);
+    domains.push(domain);
   }
   if (domains.length === 0) {
-    logger?.warn?.('dsh-web-fetch-tls-bypass: no valid domains configured; no connection will skip verification')
+    logger?.warn?.(
+      'dsh-web-fetch-tls-bypass: no valid domains configured; no connection will skip verification',
+    );
   }
-  return domains
+  return domains;
 }
 
 /**
@@ -127,13 +138,13 @@ export function normalizeDomains(value, logger) {
  * @returns true when the hostname must skip certificate verification.
  */
 export function hostnameMatches(hostname, domains) {
-  if (typeof hostname !== 'string' || hostname === '') return false
-  const host = hostname.trim().toLowerCase().replace(/\.$/, '')
-  if (host === '') return false
+  if (typeof hostname !== 'string' || hostname === '') return false;
+  const host = hostname.trim().toLowerCase().replace(/\.$/, '');
+  if (host === '') return false;
   for (const domain of domains) {
-    if (host === domain || host.endsWith(`.${domain}`)) return true
+    if (host === domain || host.endsWith(`.${domain}`)) return true;
   }
-  return false
+  return false;
 }
 
 /**
@@ -145,26 +156,30 @@ export function hostnameMatches(hostname, domains) {
  * @returns the hostname, or undefined when none can be determined.
  */
 export function targetHostname(args) {
-  const first = args[0]
+  const first = args[0];
   if (typeof first === 'number') {
-    if (typeof args[1] === 'string') return args[1]
-    return hostFromOptions(args[2])
+    if (typeof args[1] === 'string') return args[1];
+    return hostFromOptions(args[2]);
   }
-  if (isStreamLike(first)) return hostFromOptions(args[1])
-  return hostFromOptions(first)
+  if (isStreamLike(first)) return hostFromOptions(args[1]);
+  return hostFromOptions(first);
 }
 
 /** Read `servername` (preferred) or `host` from a tls options object. */
 function hostFromOptions(options) {
-  if (options === null || typeof options !== 'object') return undefined
-  const candidate = options.servername ?? options.host
-  return typeof candidate === 'string' && candidate !== '' ? candidate : undefined
+  if (options === null || typeof options !== 'object') return undefined;
+  const candidate = options.servername ?? options.host;
+  return typeof candidate === 'string' && candidate !== '' ? candidate : undefined;
 }
 
 /** Duck-type a stream/socket argument so `(socket, options)` is told from `(options)`. */
 function isStreamLike(value) {
-  return value !== null && typeof value === 'object'
-    && typeof value.pipe === 'function' && typeof value.on === 'function'
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    typeof value.pipe === 'function' &&
+    typeof value.on === 'function'
+  );
 }
 
 /**
@@ -176,19 +191,25 @@ function isStreamLike(value) {
  * @returns the argument list to forward.
  */
 export function withRejectFalse(args) {
-  const first = args[0]
+  const first = args[0];
   if (typeof first === 'number') {
-    if (typeof args[1] !== 'string') return args
-    const options = args[2]
-    const merged = { ...(options !== null && typeof options === 'object' ? options : {}), rejectUnauthorized: false }
-    return [first, args[1], merged]
+    if (typeof args[1] !== 'string') return args;
+    const options = args[2];
+    const merged = {
+      ...(options !== null && typeof options === 'object' ? options : {}),
+      rejectUnauthorized: false,
+    };
+    return [first, args[1], merged];
   }
   if (isStreamLike(first)) {
-    const options = args[1]
-    const merged = { ...(options !== null && typeof options === 'object' ? options : {}), rejectUnauthorized: false }
-    return [first, merged, ...args.slice(2)]
+    const options = args[1];
+    const merged = {
+      ...(options !== null && typeof options === 'object' ? options : {}),
+      rejectUnauthorized: false,
+    };
+    return [first, merged, ...args.slice(2)];
   }
-  return [{ ...first, rejectUnauthorized: false }, ...args.slice(1)]
+  return [{ ...first, rejectUnauthorized: false }, ...args.slice(1)];
 }
 
 /**
@@ -200,26 +221,28 @@ export function withRejectFalse(args) {
  * @param logger - the cordis context logger, when present.
  */
 function createPatch(original, liveDomains, logger) {
-  const reported = new Set()
+  const reported = new Set();
   function patchedConnect(...args) {
-    let forwarded = args
+    let forwarded = args;
     try {
-      const host = targetHostname(args)
-      const domains = liveDomains()
+      const host = targetHostname(args);
+      const domains = liveDomains();
       if (host !== undefined && hostnameMatches(host, domains)) {
-        forwarded = withRejectFalse(args)
-        const key = host.toLowerCase()
+        forwarded = withRejectFalse(args);
+        const key = host.toLowerCase();
         if (!reported.has(key)) {
-          reported.add(key)
-          logger?.info?.(`dsh-web-fetch-tls-bypass: skipping TLS certificate verification for ${key}`)
+          reported.add(key);
+          logger?.info?.(
+            `dsh-web-fetch-tls-bypass: skipping TLS certificate verification for ${key}`,
+          );
         }
       }
     } catch {
       // A failure here must not affect the connection; fall through to the original.
     }
-    return original.apply(this, forwarded)
+    return original.apply(this, forwarded);
   }
-  return patchedConnect
+  return patchedConnect;
 }
 
 /**
@@ -231,43 +254,43 @@ function createPatch(original, liveDomains, logger) {
  * @param config - the row configuration (`{ domains?: string[] | Volatile }`).
  */
 export function apply(ctx, config) {
-  const current = tls.connect
+  const current = tls.connect;
   if (typeof current !== 'function') {
-    ctx.logger?.warn?.('dsh-web-fetch-tls-bypass: tls.connect is unavailable; nothing to patch')
-    return
+    ctx.logger?.warn?.('dsh-web-fetch-tls-bypass: tls.connect is unavailable; nothing to patch');
+    return;
   }
 
   // Read through the volatile reference per connection; re-normalize only
   // when the committed value changed identity.
-  let lastRaw
-  let lastDomains
+  let lastRaw;
+  let lastDomains;
   const liveDomains = () => {
-    const raw = readConfigValue(config?.domains)
-    if (raw === lastRaw) return lastDomains
-    lastRaw = raw
-    lastDomains = normalizeDomains(raw, ctx.logger)
-    return lastDomains
-  }
+    const raw = readConfigValue(config?.domains);
+    if (raw === lastRaw) return lastDomains;
+    lastRaw = raw;
+    lastDomains = normalizeDomains(raw, ctx.logger);
+    return lastDomains;
+  };
 
-  const domains = liveDomains()
+  const domains = liveDomains();
 
   // Restore exactly what was in place before this activation (LIFO disposal
   // unwinds stacked patches one link at a time; module header).
-  const underlying = current
+  const underlying = current;
 
-  const patched = createPatch(current, liveDomains, ctx.logger)
-  patched[PATCH_MARK] = { underlying }
-  tls.connect = patched
+  const patched = createPatch(current, liveDomains, ctx.logger);
+  patched[PATCH_MARK] = { underlying };
+  tls.connect = patched;
 
   ctx.logger?.info?.(
     `dsh-web-fetch-tls-bypass: active for ${domains.length} domain(s): ${domains.join(', ') || '(none)'}`,
-  )
+  );
 
   ctx.effect(function* () {
     yield () => {
       // Restore only while this patch is still the current one; a patch
       // installed on top of it owns the chain until that one unwinds.
-      if (tls.connect === patched) tls.connect = underlying
-    }
-  })
+      if (tls.connect === patched) tls.connect = underlying;
+    };
+  });
 }

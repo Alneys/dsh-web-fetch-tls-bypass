@@ -28,36 +28,36 @@ window.__ModuleLoader__.load({
     const BUNDLE_KEY = 'dsh-web-fetch-tls-bypass';
 
     const zh = {
-      'title': '域名白名单',
-      'hint': '所列域名及其全部子域名将在 web_fetch 中跳过 TLS 证书校验；添加或移除后立即生效。',
-      'placeholder': '输入域名，如 example.com',
-      'inputAria': '要加入白名单的域名',
-      'add': '添加',
-      'remove': '移除',
-      'empty': '白名单为空：当前没有任何域名跳过证书校验。',
-      'saving': '保存中…',
-      'saved': '已保存',
-      'saveFailed': '保存失败，请重试',
-      'invalid': '域名格式无效',
-      'duplicate': '该域名已在白名单中',
-      'loading': '正在加载配置…',
-      'readOnly': '当前配置为只读',
+      title: '域名白名单',
+      hint: '所列域名及其全部子域名将在 web_fetch 中跳过 TLS 证书校验；添加或移除后立即生效。',
+      placeholder: '输入域名，如 example.com',
+      inputAria: '要加入白名单的域名',
+      add: '添加',
+      remove: '移除',
+      empty: '白名单为空：当前没有任何域名跳过证书校验。',
+      saving: '保存中…',
+      saved: '已保存',
+      saveFailed: '保存失败，请重试',
+      invalid: '域名格式无效',
+      duplicate: '该域名已在白名单中',
+      loading: '正在加载配置…',
+      readOnly: '当前配置为只读',
     };
     const en = {
-      'title': 'Domain whitelist',
-      'hint': 'Listed domains and all their subdomains skip TLS certificate verification in web_fetch. Added or removed domains apply immediately.',
-      'placeholder': 'Enter a domain, e.g. example.com',
-      'inputAria': 'Domain to add to the whitelist',
-      'add': 'Add',
-      'remove': 'Remove',
-      'empty': 'The whitelist is empty: no domain currently skips verification.',
-      'saving': 'Saving…',
-      'saved': 'Saved',
-      'saveFailed': 'Could not save; try again',
-      'invalid': 'Invalid domain format',
-      'duplicate': 'This domain is already in the whitelist',
-      'loading': 'Loading configuration…',
-      'readOnly': 'Configuration is read-only',
+      title: 'Domain whitelist',
+      hint: 'Listed domains and all their subdomains skip TLS certificate verification in web_fetch. Added or removed domains apply immediately.',
+      placeholder: 'Enter a domain, e.g. example.com',
+      inputAria: 'Domain to add to the whitelist',
+      add: 'Add',
+      remove: 'Remove',
+      empty: 'The whitelist is empty: no domain currently skips verification.',
+      saving: 'Saving…',
+      saved: 'Saved',
+      saveFailed: 'Could not save; try again',
+      invalid: 'Invalid domain format',
+      duplicate: 'This domain is already in the whitelist',
+      loading: 'Loading configuration…',
+      readOnly: 'Configuration is read-only',
     };
 
     /** Component-local styles rendered as React elements (unmount removes them); theme tokens only. */
@@ -95,11 +95,16 @@ window.__ModuleLoader__.load({
 `;
 
     /** The host's domain grammar, so the card rejects what the host would drop. */
-    const DOMAIN_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/;
+    const DOMAIN_PATTERN =
+      /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/;
 
     /** Normalize like the host reads: trim, lowercase, strip a leading `*.`/`.`, drop a trailing dot. */
     function normalizeEntry(raw) {
-      return raw.trim().toLowerCase().replace(/^\*?\./, '').replace(/\.$/, '');
+      return raw
+        .trim()
+        .toLowerCase()
+        .replace(/^\*?\./, '')
+        .replace(/\.$/, '');
     }
 
     /**
@@ -116,22 +121,30 @@ window.__ModuleLoader__.load({
       const aliveRef = useRef(true);
       useEffect(() => {
         aliveRef.current = true;
-        return () => { aliveRef.current = false; };
+        return () => {
+          aliveRef.current = false;
+        };
       }, []);
 
       // No form view for this entry (e.g. the row is switched off): render nothing.
       if (state === undefined || state.status === 'unavailable') return null;
 
       const writable = state.writable !== false;
-      const head = h('div', { className: 'tbw-head' },
+      const head = h(
+        'div',
+        { className: 'tbw-head' },
         h('h4', { className: 'tbw-title' }, t('title')),
-        writable ? null : h('span', { className: 'tbw-readonly', role: 'status' }, t('readOnly')));
+        writable ? null : h('span', { className: 'tbw-readonly', role: 'status' }, t('readOnly')),
+      );
 
       if (state.status !== 'ready') {
-        return h('div', { className: 'tbw-card' },
+        return h(
+          'div',
+          { className: 'tbw-card' },
           h('style', null, STYLES),
           head,
-          h('p', { className: 'tbw-hint' }, t('loading')));
+          h('p', { className: 'tbw-hint' }, t('loading')),
+        );
       }
 
       // A hand-edited patch may hold duplicates; render a deduplicated list so
@@ -148,15 +161,21 @@ window.__ModuleLoader__.load({
         if (busy) return;
         setBusy(true);
         setStatus({ kind: 'busy', text: t('saving') });
-        void Promise.resolve(saveDomains(next)).then((saved) => {
-          if (!aliveRef.current) return;
-          setBusy(false);
-          setStatus({ kind: saved ? 'ok' : 'error', text: saved ? t('saved') : t('saveFailed') });
-        }, (reason) => {
-          if (!aliveRef.current) return;
-          setBusy(false);
-          setStatus({ kind: 'error', text: reason instanceof Error ? reason.message : String(reason) });
-        });
+        void Promise.resolve(saveDomains(next)).then(
+          (saved) => {
+            if (!aliveRef.current) return;
+            setBusy(false);
+            setStatus({ kind: saved ? 'ok' : 'error', text: saved ? t('saved') : t('saveFailed') });
+          },
+          (reason) => {
+            if (!aliveRef.current) return;
+            setBusy(false);
+            setStatus({
+              kind: 'error',
+              text: reason instanceof Error ? reason.message : String(reason),
+            });
+          },
+        );
       };
 
       const add = () => {
@@ -180,24 +199,40 @@ window.__ModuleLoader__.load({
         commit(domains.filter((domain) => domain !== target));
       };
 
-      return h('div', { className: 'tbw-card' },
+      return h(
+        'div',
+        { className: 'tbw-card' },
         h('style', null, STYLES),
         head,
         h('p', { className: 'tbw-hint' }, t('hint')),
         domains.length === 0
           ? h('p', { className: 'tbw-empty' }, t('empty'))
-          : h('ul', { className: 'tbw-list' },
-              domains.map((domain) => h('li', { className: 'tbw-item', key: domain },
-                h('span', { className: 'tbw-domain' }, domain),
-                h('button', {
-                  type: 'button',
-                  className: 'tbw-remove',
-                  disabled: !writable || busy,
-                  'aria-label': t('remove'),
-                  title: t('remove'),
-                  onClick: () => remove(domain),
-                }, '×')))),
-        h('div', { className: 'tbw-add' },
+          : h(
+              'ul',
+              { className: 'tbw-list' },
+              domains.map((domain) =>
+                h(
+                  'li',
+                  { className: 'tbw-item', key: domain },
+                  h('span', { className: 'tbw-domain' }, domain),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'tbw-remove',
+                      disabled: !writable || busy,
+                      'aria-label': t('remove'),
+                      title: t('remove'),
+                      onClick: () => remove(domain),
+                    },
+                    '×',
+                  ),
+                ),
+              ),
+            ),
+        h(
+          'div',
+          { className: 'tbw-add' },
           h('input', {
             className: 'tbw-input',
             type: 'text',
@@ -213,20 +248,33 @@ window.__ModuleLoader__.load({
               }
             },
           }),
-          h('button', {
-            type: 'button',
-            className: 'tbw-add-button',
-            disabled: !writable || busy || normalizeEntry(draft) === '',
-            onClick: add,
-          }, t('add'))),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'tbw-add-button',
+              disabled: !writable || busy || normalizeEntry(draft) === '',
+              onClick: add,
+            },
+            t('add'),
+          ),
+        ),
         status === null
           ? null
-          : h('p', {
-              className: status.kind === 'error' ? 'tbw-status tbw-status-error'
-                : status.kind === 'busy' ? 'tbw-status tbw-status-busy'
-                : 'tbw-status tbw-status-ok',
-              role: 'status',
-            }, status.text));
+          : h(
+              'p',
+              {
+                className:
+                  status.kind === 'error'
+                    ? 'tbw-status tbw-status-error'
+                    : status.kind === 'busy'
+                      ? 'tbw-status tbw-status-busy'
+                      : 'tbw-status tbw-status-ok',
+                role: 'status',
+              },
+              status.text,
+            ),
+      );
     }
 
     return {
@@ -237,19 +285,35 @@ window.__ModuleLoader__.load({
         // settings forms service instead of throwing.
         ctx.inject(['configForms'], (scope) => {
           const forms = scope.configForms;
-          if (forms === undefined || typeof forms.get !== 'function' || typeof forms.whileServed !== 'function') return;
+          if (
+            forms === undefined ||
+            typeof forms.get !== 'function' ||
+            typeof forms.whileServed !== 'function'
+          )
+            return;
           const form = forms.get(ROW_ID);
           // Register only while the host serves this row's config form; the
           // card then appears between the bundle's description and its rows.
-          scope.effect(() => forms.whileServed([ROW_ID], () => scope.slots.inject('plugins.bundle.config', () => scope.slots.register({
-            name: 'plugins.bundle.config',
-            key: BUNDLE_KEY,
-            locale: NS,
-            inject: () => ({
-              hooks: { domainsForm: form },
-              saveDomains: (domains) => form.set('domains', domains),
-            }),
-          }, DomainsCard))), 'tls-bypass: whitelist card');
+          scope.effect(
+            () =>
+              forms.whileServed([ROW_ID], () =>
+                scope.slots.inject('plugins.bundle.config', () =>
+                  scope.slots.register(
+                    {
+                      name: 'plugins.bundle.config',
+                      key: BUNDLE_KEY,
+                      locale: NS,
+                      inject: () => ({
+                        hooks: { domainsForm: form },
+                        saveDomains: (domains) => form.set('domains', domains),
+                      }),
+                    },
+                    DomainsCard,
+                  ),
+                ),
+              ),
+            'tls-bypass: whitelist card',
+          );
         });
       },
     };

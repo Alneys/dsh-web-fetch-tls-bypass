@@ -1,7 +1,7 @@
 /**
  * Client half of the web_fetch TLS bypass bundle: a whitelist editor card on
  * the bundle's Plugin Manager detail page (the `plugins.bundle.config` slot,
- * keyed by the package name — the same surface the dsh-context card uses).
+ * keyed by the package name).
  *
  * The card reads the volatile `domains` config through the client settings
  * forms service (`configForms`, keyed by the bundle's patch row id) and writes
